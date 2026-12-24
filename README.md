@@ -8,7 +8,7 @@ Hier hilft diese Erweiterung für Contao. Die verschiedenen Menupunkte lassen si
 
 ## Voraussetzungen
 
-- Contao 5.3 oder höher, inklusive Contao 6
+- Contao 5.7 oder höher, inklusive Contao 6
 - PHP 8.3 oder höher
 
 ![Alt text](docs/images/img.png?raw=true "logo")
