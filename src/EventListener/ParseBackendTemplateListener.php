@@ -24,9 +24,7 @@ use Twig\Environment;
  * into the custom menus.
  *
  * The links are taken over exactly as Contao renders them (attributes, icon and
- * label), so the extension works with every Contao version without knowing the
- * markup of the icon: Contao 5.3 renders the icon as inline background-image,
- * Contao 5.6+ as <img> inside the link.
+ * label).
  */
 #[AsHook('parseBackendTemplate', priority: 100)]
 class ParseBackendTemplateListener
@@ -50,7 +48,7 @@ class ParseBackendTemplateListener
             return $buffer;
         }
 
-        // Find the links of the custom global operations. In Contao 5.6+ a link can
+        // Find the links of the custom global operations. A link can
         // be rendered twice (in the button bar and in the operations menu).
         $regexp = '/<a\s[^>]*'.LoadDataContainerListener::DATA_ATTRIBUTE.'="([^"]*)"[^>]*>.*?<\/a>/si';
 
@@ -81,7 +79,7 @@ class ParseBackendTemplateListener
     }
 
     /**
-     * The link is moved out of the operations menu of Contao 5.6+, so the action
+     * The link is moved out of the operations menu, so the action
      * closing this menu would point to a missing controller.
      */
     private function cleanUpLink(string $html): string

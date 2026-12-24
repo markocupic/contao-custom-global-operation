@@ -34,8 +34,7 @@ class LoadDataContainerListener
     }
 
     /**
-     * The attributes can be a string (Contao 5.3) or an HtmlAttributes object or an
-     * array (Contao 6).
+     * The attributes can be defined as string, as array or as HtmlAttributes object.
      */
     private function addDataAttribute(mixed $attributes, string $name): mixed
     {
