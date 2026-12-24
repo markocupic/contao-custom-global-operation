@@ -53,6 +53,7 @@ class MenuBuilder
         // Items with a higher sorting value come first
         foreach ($menus as $group => $items) {
             usort($items, static fn (array $a, array $b): int => $b['sorting'] <=> $a['sorting']);
+
             $menus[$group] = $items;
         }
 
