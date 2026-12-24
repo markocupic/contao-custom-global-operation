@@ -2,9 +2,13 @@
     {% for group, items in menus %}
         <ul class="custom-glob-op-menu" data-name="{{ group }}">
             {% for item in items %}
-                {# The link is rendered by Contao (attributes, icon and label) #}
-                <li{{ attrs().addClass('custom-glob-op-menu-item').addClass('first', loop.first).addClass('last', loop.last).set('data-name', item.name) }}>
-                    {{ item.html|raw }}
+                {# The content is rendered by Contao (attributes, icon and label) #}
+                <li{{ attrs().addClass('custom-glob-op-menu-item').addClass('disabled', item.disabled).addClass('first', loop.first).addClass('last', loop.last).set('data-name', item.name) }}>
+                    {% if item.disabled %}
+                        <span class="custom-glob-op-disabled" aria-disabled="true">{{ item.html|raw }}</span>
+                    {% else %}
+                        {{ item.html|raw }}
+                    {% endif %}
                 </li>
             {% endfor %}
         </ul>

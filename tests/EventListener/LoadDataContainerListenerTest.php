@@ -58,4 +58,42 @@ class LoadDataContainerListenerTest extends TestCase
         $this->assertSame(' accesskey="i" data-customglobop="import"', (string) $operations['import']['attributes']);
         $this->assertSame('-', $operations[0]);
     }
+
+    public function testAddsTheDataAttributeToTheListItem(): void
+    {
+        $GLOBALS['TL_DCA']['tl_test']['list']['global_operations'] = [
+            'all' => ['href' => 'act=select'],
+            'export' => ['href' => 'key=export', 'custom_glob_op' => true],
+            'import' => ['href' => 'key=import', 'listAttributes' => 'class="foo"', 'custom_glob_op' => true],
+            'report' => ['href' => 'key=report', 'listAttributes' => new HtmlAttributes(['class' => 'bar']), 'custom_glob_op' => true],
+        ];
+
+        (new LoadDataContainerListener())('tl_test');
+
+        $operations = $GLOBALS['TL_DCA']['tl_test']['list']['global_operations'];
+
+        $this->assertArrayNotHasKey('listAttributes', $operations['all']);
+        $this->assertSame('data-customglobop="export"', $operations['export']['listAttributes']);
+        $this->assertSame('class="foo" data-customglobop="import"', $operations['import']['listAttributes']);
+        $this->assertSame(' class="bar" data-customglobop="report"', (string) $operations['report']['listAttributes']);
+    }
+
+    public function testRendersTheOperationsInTheButtonBar(): void
+    {
+        // Contao renders a disabled operation only in the button bar, so the
+        // custom operations have to be primary operations.
+        $GLOBALS['TL_DCA']['tl_test']['list']['global_operations'] = [
+            'all' => ['href' => 'act=select'],
+            'export' => ['href' => 'key=export', 'custom_glob_op' => true],
+            'import' => ['href' => 'key=import', 'primary' => false, 'custom_glob_op' => true],
+        ];
+
+        (new LoadDataContainerListener())('tl_test');
+
+        $operations = $GLOBALS['TL_DCA']['tl_test']['list']['global_operations'];
+
+        $this->assertArrayNotHasKey('primary', $operations['all']);
+        $this->assertTrue($operations['export']['primary']);
+        $this->assertFalse($operations['import']['primary']);
+    }
 }

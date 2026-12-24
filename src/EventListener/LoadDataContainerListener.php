@@ -17,6 +17,10 @@ namespace Markocupic\ContaoCustomGlobalOperation\EventListener;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsHook;
 use Contao\CoreBundle\String\HtmlAttributes;
 
+/**
+ * Marks the global operations with "custom_glob_op => true", so that the
+ * ParseBackendTemplateListener finds them in the rendered button bar.
+ */
 #[AsHook('loadDataContainer', priority: 100)]
 class LoadDataContainerListener
 {
@@ -29,7 +33,21 @@ class LoadDataContainerListener
                 continue;
             }
 
-            $GLOBALS['TL_DCA'][$table]['list']['global_operations'][$name]['attributes'] = $this->addDataAttribute($operation['attributes'] ?? null, (string) $name);
+            $name = (string) $name;
+
+            // The link
+            $operation['attributes'] = $this->addDataAttribute($operation['attributes'] ?? null, $name);
+
+            // The list item: a disabled operation ($operation->disable()) is rendered
+            // without a link, as list item with a greyed out icon and the label.
+            $operation['listAttributes'] = $this->addDataAttribute($operation['listAttributes'] ?? null, $name);
+
+            // Contao renders an operation without a link only in the button bar, not in
+            // the "more" menu. Operations that are not primary are only rendered in the
+            // "more" menu, so a disabled operation would get lost.
+            $operation['primary'] ??= true;
+
+            $GLOBALS['TL_DCA'][$table]['list']['global_operations'][$name] = $operation;
         }
     }
 

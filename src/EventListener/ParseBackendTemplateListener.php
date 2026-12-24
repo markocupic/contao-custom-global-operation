@@ -23,8 +23,9 @@ use Twig\Environment;
  * Moves the global operations with "custom_glob_op => true" out of the button bar
  * into the custom menus.
  *
- * The links are taken over exactly as Contao renders them (attributes, icon and
- * label).
+ * The content of the list items is taken over exactly as Contao renders it: a link
+ * or a form (attributes, icon and label) or, if the operation has been disabled,
+ * the greyed out icon and the label.
  */
 #[AsHook('parseBackendTemplate', priority: 100)]
 class ParseBackendTemplateListener
@@ -48,24 +49,24 @@ class ParseBackendTemplateListener
             return $buffer;
         }
 
-        // Find the links of the custom global operations. A link can
-        // be rendered twice (in the button bar and in the operations menu).
-        $regexp = '/<a\s[^>]*'.LoadDataContainerListener::DATA_ATTRIBUTE.'="([^"]*)"[^>]*>.*?<\/a>/si';
+        // Find the list items of the custom global operations. An operation can be
+        // rendered twice (in the button bar and in the "more" menu).
+        $regexp = '/<li\b[^>]*\s'.LoadDataContainerListener::DATA_ATTRIBUTE.'="([^"]*)"[^>]*>(.*?)<\/li>/si';
 
         if (!preg_match_all($regexp, $buffer, $matches, PREG_SET_ORDER)) {
             return $buffer;
         }
 
-        $links = [];
+        $items = [];
 
-        foreach ($matches as [$html, $name]) {
-            $links[$name] ??= $this->cleanUpLink($html);
+        foreach ($matches as [$html, $name, $content]) {
+            $items[$name] ??= $this->cleanUp($content);
 
-            // Remove the original link (and its list item) from the global operations
-            $buffer = $this->removeLink($html, $buffer);
+            // Remove the original list item from the global operations
+            $buffer = str_replace($html, '', $buffer);
         }
 
-        $menus = $this->menuBuilder->buildMenus($GLOBALS['TL_DCA'][$strTable], $links);
+        $menus = $this->menuBuilder->buildMenus($GLOBALS['TL_DCA'][$strTable], $items);
 
         if (!$menus) {
             return $buffer;
@@ -79,23 +80,11 @@ class ParseBackendTemplateListener
     }
 
     /**
-     * The link is moved out of the operations menu, so the action
-     * closing this menu would point to a missing controller.
+     * The operation is moved out of the operations menu, so the action closing
+     * this menu would point to a missing controller.
      */
-    private function cleanUpLink(string $html): string
+    private function cleanUp(string $html): string
     {
-        return preg_replace('/\s*contao--operations-menu#close/', '', $html) ?? $html;
-    }
-
-    private function removeLink(string $html, string $buffer): string
-    {
-        $listItem = '/<li\b[^>]*>\s*'.preg_quote($html, '/').'\s*<\/li>/s';
-        $result = preg_replace($listItem, '', $buffer, -1, $count);
-
-        if (null !== $result && $count > 0) {
-            return $result;
-        }
-
-        return str_replace($html, '', $buffer);
+        return trim(preg_replace('/\s*contao--operations-menu#close/', '', $html) ?? $html);
     }
 }

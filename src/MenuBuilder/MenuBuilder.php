@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Markocupic\ContaoCustomGlobalOperation\MenuBuilder;
 
 /**
- * Groups the links of the custom global operations into menus.
+ * Groups the custom global operations into menus.
  */
 class MenuBuilder
 {
@@ -23,9 +23,9 @@ class MenuBuilder
 
     /**
      * @param array<string, mixed>  $dca   The DCA of the current table
-     * @param array<string, string> $links The rendered links (HTML), indexed by the operation name
+     * @param array<string, string> $links The rendered operations (HTML), indexed by the operation name
      *
-     * @return array<string, list<array{name: string, html: string, sorting: int}>> The menu items, indexed by the menu group
+     * @return array<string, list<array{name: string, html: string, disabled: bool, sorting: int}>> The menu items, indexed by the menu group
      */
     public function buildMenus(array $dca, array $links): array
     {
@@ -44,6 +44,8 @@ class MenuBuilder
             $menus[$group][] = [
                 'name' => (string) $name,
                 'html' => $html,
+                // A disabled operation is rendered without a link, a button or a form
+                'disabled' => 1 !== preg_match('/<(a|button|form)\b/i', $html),
                 'sorting' => \is_int($options['sorting'] ?? null) ? $options['sorting'] : -1,
             ];
         }

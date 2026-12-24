@@ -19,8 +19,11 @@
       box-sizing: border-box;
     }
 
-    // Contao renders the icon as <img> inside the link
-    .custom-glob-op-menu-item a {
+    // Contao renders the icon as <img> inside the link or the button (operations
+    // that are sent with POST). A disabled operation has neither a link nor a button.
+    .custom-glob-op-menu-item a,
+    .custom-glob-op-menu-item button,
+    .custom-glob-op-menu-item .custom-glob-op-disabled {
       padding: 8px 10px;
       margin-left: 0;
       display: flex;
@@ -32,15 +35,30 @@
       transition: background-color .25s ease-in-out;
     }
 
-    .custom-glob-op-menu-item a > img {
+    .custom-glob-op-menu-item button {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: none;
+    }
+
+    .custom-glob-op-menu-item img {
       flex: 0 0 auto;
       width: auto;
       height: 16px;
     }
 
-    .custom-glob-op-menu-item a:hover {
+    .custom-glob-op-menu-item a:hover,
+    .custom-glob-op-menu-item button:hover {
       border: 1px solid #f9f9f9;
       background-color: #f9f9f9;
+    }
+
+    // The icon is already greyed out (…--disabled.svg)
+    .custom-glob-op-menu-item .custom-glob-op-disabled {
+      color: var(--info, #999);
+      cursor: not-allowed;
     }
   }
 }
