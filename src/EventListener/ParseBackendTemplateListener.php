@@ -30,6 +30,11 @@ use Twig\Environment;
 #[AsHook('parseBackendTemplate', priority: 100)]
 class ParseBackendTemplateListener
 {
+    private const array ANCHORS = [
+        '<div class="tl_listing_container',
+        '<p class="tl_empty"',
+    ];
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly Environment $twig,
@@ -57,6 +62,12 @@ class ParseBackendTemplateListener
             return $buffer;
         }
 
+        // Without a place for the menus the operations stay where Contao rendered
+        // them, otherwise they would get lost.
+        if (null === ($anchor = $this->findAnchor($buffer))) {
+            return $buffer;
+        }
+
         $items = [];
 
         foreach ($matches as [$html, $name, $content]) {
@@ -76,7 +87,23 @@ class ParseBackendTemplateListener
             'menus' => $menus,
         ]);
 
-        return str_replace('<div class="tl_listing_container', $strMenuContainer.'<div class="tl_listing_container', $buffer);
+        // Only the first occurrence: the anchor could appear again further down
+        return substr_replace($buffer, $strMenuContainer.$anchor, strpos($buffer, $anchor), \strlen($anchor));
+    }
+
+    /**
+     * The menus are placed in front of the listing. A list without records has
+     * no listing, there Contao renders the "no records found" paragraph instead.
+     */
+    private function findAnchor(string $buffer): string|null
+    {
+        foreach (self::ANCHORS as $anchor) {
+            if (str_contains($buffer, $anchor)) {
+                return $anchor;
+            }
+        }
+
+        return null;
     }
 
     /**

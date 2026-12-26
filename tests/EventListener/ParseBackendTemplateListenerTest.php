@@ -100,6 +100,28 @@ class ParseBackendTemplateListenerTest extends TestCase
         $this->assertStringContainsString('<div id="tl_buttons"><ul></ul></div>', $result);
     }
 
+    public function testPlacesTheMenusInFrontOfTheEmptyMessageOfAListWithoutRecords(): void
+    {
+        // A list without records has no listing container
+        $buffer = '<div id="tl_buttons"><ul>'
+            .'<li><a class="header_back" href="contao?do=test">Back</a></li>'
+            .'<li data-customglobop="export"><a data-customglobop="export" href="contao?do=test&amp;key=export">Export</a></li>'
+            .'</ul></div><p class="tl_empty">No records found.</p>';
+
+        $result = $this->createListener()($buffer, 'be_main');
+
+        $this->assertSame(1, substr_count($result, 'key=export'));
+        $this->assertStringNotContainsString('<li data-customglobop', $result);
+        $this->assertMatchesRegularExpression('/<\/div><div class="nav">.*key=export.*<\/div><p class="tl_empty">/s', $result);
+    }
+
+    public function testKeepsTheOperationsIfThereIsNoPlaceForTheMenus(): void
+    {
+        $buffer = '<div id="tl_buttons"><ul><li data-customglobop="export"><a data-customglobop="export" href="contao?do=test&amp;key=export">Export</a></li></ul></div><div class="unknown"></div>';
+
+        $this->assertSame($buffer, $this->createListener()($buffer, 'be_main'));
+    }
+
     public function testDoesNotChangeTheBufferWithoutCustomOperations(): void
     {
         $buffer = '<div id="tl_buttons"><ul><li><a class="all" href="contao?do=test&amp;act=select">Edit multiple</a></li></ul></div><div class="tl_listing_container list_view"></div>';
